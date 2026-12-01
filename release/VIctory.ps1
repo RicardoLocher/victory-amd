@@ -247,7 +247,7 @@ function Set-GameEnv($s, $tier) {
 # Checks shared by Play and Warm Shaders; says why when something is missing.
 function Test-Ready($s) {
     if (-not (Test-Path -LiteralPath $Exe)) { Show-Msg "victory.exe is missing from $Root.`nExtract the release zip again (some antivirus tools quarantine it)." 'OK' 'Error' | Out-Null; return $false }
-    if (-not $s.GameDir -or -not (Test-Path -LiteralPath (Join-Path $s.GameDir $GameExeName))) { Show-Msg "Pick the game folder first (the one with $GameExeName)." 'OK' 'Warning' | Out-Null; return $false }
+    if (-not $s.GameDir -or -not (Test-Path -LiteralPath (Join-Path $s.GameDir $GameExeName))) { Show-Msg "Pick your game folder first: the one that holds $GameExeName and MicrosoftGame.config. Do not pick the VIctory folder." 'OK' 'Warning' | Out-Null; return $false }
     $running = @(Get-Process victory -ErrorAction SilentlyContinue)
     if ($running) {
         # A first launch can sit without a window for minutes while shaders compile, or hang; offer a way out.
@@ -462,6 +462,7 @@ $help = @{
     Performance = "Uses less video memory and RAM: textures at most 512 px, smaller spare buffers.`n`nOn Series X it also turns OFF FSR and frame generation (the PC FSR there only runs as FSR to 4K, which needs the memory). Upscaler, Upscale quality and Frame generation then do nothing.`n`nLeave it off on 16 GB cards and PCs with 32 GB of RAM."
     Ultrawide   = "Off by default (the mod can break the pause map). On: on a monitor wider than 16:9 (21:9, 32:9) the game runs at the monitor's size with the right FOV and HUD (the free VI-Ultrawide mod, downloaded once).`nWith FSR and frame generation there: Series X profile. On Series S the game's own upscaler runs.`nOff: the profile's own size, shown with bars."
     Precompile  = "Before every start, compiles the shaders earlier sessions met, so play does not stutter.`nAbout a second when nothing changed; several minutes after an update or a driver update."
+    GameFolder  = "Pick the folder that holds your own copy of the game: the one with $GameExeName and MicrosoftGame.config in it.`nDo not pick this VIctory folder itself, and do not pick the game's .exe directly."
 }
 function Add-Row($label, $key, $items) {
     $l = New-Object Windows.Forms.Label -Property @{ Text = $label; Location = "22,$($script:y + 3)"; Size = '150,24' }
@@ -496,10 +497,19 @@ $skipIntro = New-Object Windows.Forms.CheckBox -Property @{ Text = 'Skip intro m
 $tips.SetToolTip($skipIntro, 'Fast-forwards startup videos before gameplay. In-game cutscenes are unaffected.')
 $f.Controls.Add($skipIntro); $y += 36
 
-$gl = New-Object Windows.Forms.Label -Property @{ Text = 'Game folder'; Location = "22,$($y + 3)"; Size = '150,24' }
+$gl = New-Object Windows.Forms.Label -Property @{ Text = 'Game folder (?)'; Location = "22,$($y + 3)"; Size = '150,24' }
 $gt = New-Object Windows.Forms.TextBox -Property @{ Text = $s.GameDir; Location = "180,$y"; Size = '230,26'; BackColor = $Panel; ForeColor = $Text; BorderStyle = 'FixedSingle' }
 $gb = New-Object Windows.Forms.Button -Property @{ Text = '...'; Location = "415,$($y - 1)"; Size = '65,28'; FlatStyle = 'Flat'; BackColor = $Panel }
-$gb.Add_Click({ $d = New-Object Windows.Forms.FolderBrowserDialog; if ($d.ShowDialog() -eq 'OK') { $gt.Text = $d.SelectedPath } })
+$tips.SetToolTip($gl, $help.GameFolder); $tips.SetToolTip($gt, $help.GameFolder); $tips.SetToolTip($gb, $help.GameFolder)
+$gb.Add_Click({
+    $d = New-Object Windows.Forms.FolderBrowserDialog -Property @{ Description = "Pick the folder that holds your game: the one with $GameExeName and MicrosoftGame.config." }
+    if ($d.ShowDialog() -eq 'OK') {
+        $gt.Text = $d.SelectedPath
+        if (-not (Test-Path -LiteralPath (Join-Path $d.SelectedPath $GameExeName))) {
+            Show-Msg "That folder does not look like your game folder.`n`nPick the folder that holds $GameExeName and MicrosoftGame.config (your own copy of the files).`nDo not pick the VIctory folder or the game's .exe directly." 'OK' 'Warning' | Out-Null
+        }
+    }
+})
 $f.Controls.AddRange(@($gl, $gt, $gb)); $y += 36
 $xl = New-Object Windows.Forms.Label -Property @{ Text = 'Advanced switches'; Location = "22,$($y + 3)"; Size = '150,24' }
 $xt = New-Object Windows.Forms.TextBox -Property @{ Text = $s.Extra; Location = "180,$y"; Size = '300,26'; BackColor = $Panel; ForeColor = $Text; BorderStyle = 'FixedSingle' }

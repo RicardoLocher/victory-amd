@@ -18,9 +18,11 @@ NVIDIA and Intel GPUs are not supported.
 
 ## Quick start
 
+This launcher and runtime run on Windows only (Windows 10 64-bit or Windows 11). There is no Linux or macOS build.
+
 1. Download the latest zip from [Releases](../../releases) and extract it to a folder on an SSD.
 2. Run `VIctory Launcher.cmd`.
-3. Click `...` next to **Game folder** and pick the folder of your own copy of the game: the one with `game_scarlett_master.exe` and `MicrosoftGame.config` in it.
+3. Click `...` next to **Game folder** and pick the folder that holds your own copy of the game: the one with `game_scarlett_master.exe` and `MicrosoftGame.config` in it. Pick that game folder, not the VIctory folder and not the game's `.exe` directly.
 4. Click **Warm Shaders** once and let it finish, then click **PLAY**.
 
 The launcher detects your GPU generation, VRAM, RAM and CPU threads and picks settings to match. Settings are saved to `victory.ini` next to the launcher.
